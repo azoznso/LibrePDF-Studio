@@ -1,0 +1,1 @@
+OCR assets: Tesseract.js 5.1.1, tesseract.js-core 5.1.1, tessdata_fast 4.1.0 French and English. Apache-2.0; see accompanying licenses. Models from https://github.com/tesseract-ocr/tessdata_fast. Recognition executes locally in a Web Worker.
