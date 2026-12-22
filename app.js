@@ -937,3 +937,22 @@ async function startDesktop(){
 }
 
 runBusy(startDesktop).catch(e=>{console.error(e);sync();toast('Chargement du document de bienvenue impossible. Ouvrez votre PDF.')});
+
+// Windows / Chromium PWA file association. Queue launches until the editor is ready.
+if ('launchQueue' in window && typeof window.launchQueue.setConsumer === 'function') {
+ let pendingLaunch = Promise.resolve();
+ window.launchQueue.setConsumer(params => {
+  const handles = Array.from(params.files || []);
+  if (!handles.length) return;
+  pendingLaunch = pendingLaunch.then(async () => {
+   const entries = [];
+   for (const handle of handles) {
+    try { const file = await handle.getFile(); if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') entries.push({file,handle}); }
+    catch (error) { console.error(error); toast('Un PDF transmis par Windows est inaccessible.'); }
+   }
+   if (!entries.length) return;
+   while (busy || document.querySelector('dialog[open]')) await new Promise(resolve => setTimeout(resolve,150));
+   await runBusy(() => openDocuments(entries));
+  }).catch(error => { console.error(error); toast('Impossible d’ouvrir le PDF transmis par Windows.'); });
+ });
+}
